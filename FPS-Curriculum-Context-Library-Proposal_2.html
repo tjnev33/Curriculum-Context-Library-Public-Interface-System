@@ -1,0 +1,2222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FPS Curriculum Context Library — Proposal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1a1a;
+  --ink-secondary: #3d3d3d;
+  --ink-muted: #6b6b6b;
+  --ink-light: #8a8a8a;
+  --ink-faint: #ababab;
+  --rule: #d4cdc4;
+  --rule-light: #e8e3dc;
+  --rule-faint: #f0ece7;
+  --paper: #faf8f5;
+  --paper-warm: #f5f1eb;
+  --paper-card: #ffffff;
+  --accent: #8b4513;
+  --accent-light: #a0522d;
+  --accent-wash: #fdf6ef;
+  --accent-border: #e8cdb0;
+  --teal: #2a6b6b;
+  --teal-wash: #edf5f5;
+  --teal-border: #b8d8d8;
+  --slate-blue: #4a5568;
+  --slate-wash: #f0f2f5;
+  --olive: #5c6b3c;
+  --olive-wash: #f2f4ee;
+  --olive-border: #c8d4a8;
+  --warm-gray: #7c7570;
+  --radius: 4px;
+  --radius-lg: 8px;
+  --shadow-sm: 0 1px 3px rgba(26,26,26,0.04);
+  --shadow-md: 0 2px 8px rgba(26,26,26,0.06);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Source Sans 3', 'Georgia', serif;
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.72;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  position: fixed; top: 0; left: 0;
+  width: 240px; height: 100vh;
+  background: var(--paper-card);
+  border-right: 1px solid var(--rule);
+  padding: 36px 0;
+  overflow-y: auto;
+  z-index: 100;
+  display: flex; flex-direction: column;
+}
+
+.sidebar-brand {
+  padding: 0 28px 28px;
+  border-bottom: 1px solid var(--rule-light);
+  margin-bottom: 16px;
+}
+
+.sidebar-brand h2 {
+  font-family: 'Playfair Display', serif;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.sidebar-brand span {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-light);
+  margin-top: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+}
+
+.sidebar-nav { flex: 1; padding: 0 16px; }
+
+.sidebar-nav button.nav-link {
+  display: flex; align-items: center; gap: 0;
+  padding: 8px 12px;
+  color: var(--ink-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  font-family: 'Source Sans 3', sans-serif;
+  border-radius: var(--radius);
+  transition: all 0.15s;
+  margin-bottom: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  line-height: 1.4;
+}
+
+.sidebar-nav button.nav-link:hover {
+  color: var(--ink);
+  background: var(--rule-faint);
+}
+
+.sidebar-nav button.nav-link.active {
+  color: var(--accent);
+  background: var(--accent-wash);
+  font-weight: 600;
+}
+
+.sidebar-nav .nav-divider {
+  height: 1px;
+  background: var(--rule-light);
+  margin: 12px 12px;
+}
+
+.sidebar-nav .nav-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+  padding: 16px 12px 6px;
+  font-weight: 700;
+}
+
+.sidebar-footer {
+  padding: 20px 28px;
+  border-top: 1px solid var(--rule-light);
+  font-size: 12px;
+  color: var(--ink-light);
+  line-height: 1.5;
+  font-style: italic;
+}
+
+/* ─── MAIN ─── */
+.main { margin-left: 240px; min-height: 100vh; }
+
+/* ─── HERO ─── */
+.hero {
+  background: var(--paper-card);
+  border-bottom: 1px solid var(--rule);
+  padding: 72px 72px 56px;
+  position: relative;
+}
+
+.hero-content { max-width: 680px; }
+
+.hero-overline {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 20px;
+}
+
+.hero .hero-lede {
+  font-size: 18px;
+  color: var(--ink-secondary);
+  line-height: 1.7;
+  max-width: 600px;
+  font-weight: 300;
+}
+
+.hero-meta {
+  display: flex; gap: 40px;
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid var(--rule);
+}
+
+.hero-meta-item {
+  font-size: 13px;
+  color: var(--ink-light);
+}
+
+.hero-meta-item strong {
+  display: block;
+  color: var(--ink-secondary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ─── CONTENT ─── */
+.content-area { padding: 56px 72px 96px; max-width: 840px; }
+
+/* ─── SECTIONS ─── */
+.section { display: none; animation: fadeIn 0.35s ease; }
+.section.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.section-header {
+  margin-bottom: 40px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.section-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+
+.section-header p {
+  color: var(--ink-muted);
+  font-size: 16px;
+  font-weight: 300;
+  font-style: italic;
+}
+
+/* ─── PROSE ─── */
+.prose { margin-bottom: 28px; }
+.prose p { margin-bottom: 14px; color: var(--ink-secondary); }
+.prose p:last-child { margin-bottom: 0; }
+.prose strong { color: var(--ink); font-weight: 600; }
+.prose ul { padding-left: 20px; margin: 10px 0; }
+.prose li { margin-bottom: 5px; color: var(--ink-secondary); }
+
+/* ─── CARDS ─── */
+.card {
+  background: var(--paper-card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+
+.card h4 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.card p, .card li { color: var(--ink-secondary); font-size: 15px; line-height: 1.72; }
+.card ul { padding-left: 20px; margin-top: 8px; }
+.card li { margin-bottom: 5px; }
+
+/* ─── PULL QUOTES ─── */
+.pull-quote {
+  border-left: 3px solid var(--accent);
+  padding: 20px 0 20px 28px;
+  margin: 32px 0;
+  font-family: 'Playfair Display', serif;
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+.pull-quote cite {
+  display: block;
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin-top: 12px;
+}
+
+/* ─── CALLOUT ─── */
+.callout {
+  border-radius: var(--radius-lg);
+  padding: 22px 28px;
+  margin-bottom: 24px;
+  font-size: 15px;
+  line-height: 1.72;
+}
+
+.callout-accent { background: var(--accent-wash); border: 1px solid var(--accent-border); color: var(--ink-secondary); }
+.callout-teal { background: var(--teal-wash); border: 1px solid var(--teal-border); color: var(--ink-secondary); }
+.callout-olive { background: var(--olive-wash); border: 1px solid var(--olive-border); color: var(--ink-secondary); }
+.callout-muted { background: var(--slate-wash); border: 1px solid var(--rule); color: var(--ink-secondary); }
+.callout strong { color: var(--ink); font-weight: 600; }
+
+/* ─── STAT ROW ─── */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 36px;
+}
+
+.stat-card {
+  background: var(--paper-card);
+  padding: 24px 20px;
+  text-align: center;
+}
+
+.stat-card .stat-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+.stat-card .stat-label {
+  font-size: 11px;
+  color: var(--ink-light);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ─── COLLAPSIBLE DETAIL ─── */
+.detail-toggle {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%;
+  background: var(--paper-warm);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  padding: 14px 22px;
+  margin-bottom: 24px;
+  cursor: pointer;
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  transition: all 0.15s;
+}
+
+.detail-toggle:hover { background: var(--rule-faint); color: var(--ink); }
+
+.detail-toggle .toggle-icon {
+  font-size: 11px;
+  transition: transform 0.2s;
+  color: var(--accent);
+}
+
+.detail-toggle.open .toggle-icon { transform: rotate(90deg); }
+
+.detail-toggle .toggle-hint {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.detail-panel {
+  display: none;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  margin-top: -16px;
+  margin-bottom: 28px;
+  background: var(--paper-card);
+  animation: fadeIn 0.25s ease;
+}
+
+.detail-panel.open { display: block; }
+
+/* ─── WORKFLOW ─── */
+.workflow { display: flex; flex-direction: column; margin: 28px 0 32px; }
+
+.wf-step { display: flex; align-items: flex-start; gap: 20px; }
+
+.wf-track { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 32px; }
+
+.wf-dot {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  flex-shrink: 0; position: relative; z-index: 2;
+  border: 2px solid var(--ink);
+  background: var(--paper-card);
+  color: var(--ink);
+}
+
+.wf-dot.review { background: var(--accent-wash); border-color: var(--accent); color: var(--accent); }
+.wf-dot.approve { background: var(--teal-wash); border-color: var(--teal); color: var(--teal); }
+.wf-dot.output { background: var(--olive-wash); border-color: var(--olive); color: var(--olive); }
+.wf-dot.archive { background: var(--slate-wash); border-color: var(--ink-light); color: var(--ink-light); }
+
+.wf-line { width: 1px; flex: 1; min-height: 16px; background: var(--rule); }
+
+.wf-body { padding: 4px 0 28px; flex: 1; }
+.wf-body h4 { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+.wf-body p { font-size: 14px; color: var(--ink-muted); line-height: 1.6; }
+
+/* ─── TIMELINE ─── */
+.timeline { margin: 28px 0 16px; }
+
+.tl-item { display: flex; gap: 24px; position: relative; padding-bottom: 32px; }
+.tl-item:last-child { padding-bottom: 0; }
+
+.tl-marker { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+
+.tl-badge {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 15px; font-weight: 700;
+  border: 2px solid var(--ink);
+  background: var(--paper-card);
+  color: var(--ink);
+  position: relative; z-index: 2;
+}
+
+.tl-line { width: 1px; flex: 1; min-height: 16px; background: var(--rule); }
+
+.tl-content {
+  flex: 1; background: var(--paper-card);
+  border: 1px solid var(--rule); border-radius: var(--radius-lg);
+  padding: 24px 28px; box-shadow: var(--shadow-sm);
+}
+
+.tl-content h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px; font-weight: 600; color: var(--ink); margin-bottom: 2px;
+}
+
+.tl-content .tl-when {
+  font-size: 12px; color: var(--accent); font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px;
+}
+
+.tl-content p, .tl-content li { font-size: 14px; color: var(--ink-muted); line-height: 1.65; }
+.tl-content ul { padding-left: 18px; margin-top: 8px; }
+.tl-content li { margin-bottom: 4px; }
+
+/* ─── RACI ─── */
+.raci-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 16px 0; }
+
+.raci-table th {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 14px; text-align: left; font-weight: 600;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+}
+
+.raci-table th:first-child { border-radius: var(--radius-lg) 0 0 0; }
+.raci-table th:last-child { border-radius: 0 var(--radius-lg) 0 0; }
+
+.raci-table td { padding: 10px 14px; border-bottom: 1px solid var(--rule-light); vertical-align: middle; color: var(--ink-secondary); }
+.raci-table tr:last-child td:first-child { border-radius: 0 0 0 var(--radius-lg); }
+.raci-table tr:last-child td:last-child { border-radius: 0 0 var(--radius-lg) 0; }
+.raci-table tr:hover td { background: var(--rule-faint); }
+
+.raci-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 4px; font-size: 11px; font-weight: 700;
+}
+
+.raci-a { background: var(--teal-wash); color: var(--teal); }
+.raci-r { background: var(--accent-wash); color: var(--accent); }
+.raci-c { background: var(--olive-wash); color: var(--olive); }
+.raci-i { background: var(--rule-faint); color: var(--ink-faint); }
+
+/* ═══════════════════════════════════════════════════ */
+/* MODE TOGGLE (fixed, visible in both modes)          */
+/* ═══════════════════════════════════════════════════ */
+.mode-toggle {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 200;
+  background: var(--paper-card);
+  border: 1px solid var(--rule);
+  border-radius: 30px;
+  padding: 4px;
+  display: inline-flex;
+  gap: 2px;
+  box-shadow: var(--shadow-md);
+}
+
+.mode-btn {
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: none;
+  border: none;
+  border-radius: 24px;
+  padding: 7px 16px;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  transition: all 0.15s;
+}
+
+.mode-btn:hover {
+  color: var(--ink);
+  background: var(--rule-faint);
+}
+
+.mode-btn.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ═══════════════════════════════════════════════════ */
+/* VIEW CONTAINERS                                      */
+/* ═══════════════════════════════════════════════════ */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ═══════════════════════════════════════════════════ */
+/* BRIEF VIEW — continuous editorial document          */
+/* ═══════════════════════════════════════════════════ */
+.view-brief {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.brief-hero {
+  padding: 96px 0 48px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 48px;
+}
+
+.brief-hero-content { max-width: 640px; }
+
+.brief-overline {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+
+.brief-hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 20px;
+}
+
+.brief-lede {
+  font-size: 18px;
+  color: var(--ink-secondary);
+  line-height: 1.65;
+  font-weight: 300;
+  font-style: italic;
+}
+
+.brief-meta {
+  display: flex;
+  gap: 36px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule-light);
+  flex-wrap: wrap;
+}
+
+.brief-meta > div {
+  font-size: 13px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.brief-meta strong {
+  display: block;
+  color: var(--ink-light);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+
+/* ─── Brief body ─── */
+.brief-body { padding-bottom: 64px; }
+
+.brief-section {
+  margin-bottom: 40px;
+}
+
+.brief-section:last-child { margin-bottom: 0; }
+
+.brief-section h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 16px;
+  letter-spacing: -0.01em;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule-light);
+}
+
+.brief-section p {
+  font-size: 16px;
+  color: var(--ink-secondary);
+  line-height: 1.75;
+  margin-bottom: 14px;
+}
+
+.brief-section p:last-child { margin-bottom: 0; }
+
+.brief-section strong { color: var(--ink); font-weight: 600; }
+
+.brief-section em { font-style: italic; color: var(--ink); }
+
+.brief-section code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13.5px;
+  background: var(--accent-wash);
+  color: var(--accent);
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+/* ─── Next Steps in brief ─── */
+.brief-next {
+  background: var(--paper-card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  padding: 32px 36px;
+  margin-top: 48px;
+}
+
+.brief-next h2 {
+  margin-top: 0;
+  padding-bottom: 12px;
+}
+
+.brief-steps {
+  list-style: none;
+  counter-reset: bstep;
+  padding: 0;
+  margin: 8px 0 24px;
+}
+
+.brief-steps li {
+  counter-increment: bstep;
+  padding: 10px 0 10px 40px;
+  position: relative;
+  font-size: 15px;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+  border-bottom: 1px solid var(--rule-light);
+}
+
+.brief-steps li:last-child { border-bottom: none; }
+
+.brief-steps li::before {
+  content: counter(bstep);
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brief-steps li strong { color: var(--ink); }
+
+.brief-cta {
+  font-size: 15px;
+  color: var(--ink-muted);
+  font-style: italic;
+  line-height: 1.65;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule-light);
+}
+
+.brief-link {
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+  background: none;
+  border: none;
+  border-bottom: 1.5px solid var(--accent);
+  padding: 0 2px 1px;
+  cursor: pointer;
+  font-style: italic;
+}
+
+.brief-link:hover {
+  color: var(--accent-light);
+  border-bottom-color: var(--accent-light);
+}
+
+.brief-footer {
+  padding: 28px 0 40px;
+  border-top: 1px solid var(--rule-light);
+  margin-top: 40px;
+  font-size: 12px;
+  color: var(--ink-light);
+  font-style: italic;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .view-brief { padding: 0 22px; }
+  .brief-hero { padding: 80px 0 36px; margin-bottom: 36px; }
+  .brief-hero h1 { font-size: 30px; }
+  .brief-lede { font-size: 16px; }
+  .brief-meta { gap: 20px; }
+  .brief-section h2 { font-size: 20px; }
+  .brief-section p { font-size: 15px; }
+  .brief-next { padding: 24px 22px; }
+  .mode-toggle { top: 14px; right: 14px; }
+}
+
+/* ─── PHASED BUDGET ─── */
+.budget-phase {
+  margin-bottom: 28px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.budget-phase-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--paper-warm);
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.budget-phase-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  background: var(--accent-wash);
+  border: 1px solid var(--accent-border);
+  border-radius: 20px;
+  padding: 3px 10px;
+  flex-shrink: 0;
+}
+
+.budget-phase-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.budget-phase-when {
+  font-size: 12px;
+  color: var(--ink-light);
+  margin-left: auto;
+  font-style: italic;
+}
+
+.budget-phase-empty {
+  padding: 16px 20px;
+  font-size: 14px;
+  color: var(--ink-light);
+  font-style: italic;
+}
+
+.budget-phase .budget-table {
+  margin: 0;
+  border-radius: 0;
+  border: none;
+}
+
+.budget-phase .budget-table th:first-child,
+.budget-phase .budget-table th:last-child { border-radius: 0; }
+
+.budget-phase .budget-table tr:last-child td:first-child,
+.budget-phase .budget-table tr:last-child td:last-child { border-radius: 0; }
+
+.budget-options {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.budget-option {
+  background: var(--rule-faint);
+  border: 1px solid var(--rule-light);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.budget-option-highlight {
+  background: var(--teal-wash);
+  border-color: var(--teal-border);
+}
+
+.budget-option-label {
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+.budget-option-cost {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+  white-space: nowrap;
+}
+
+.budget-option-sub {
+  font-size: 12px;
+  color: var(--teal);
+  font-family: 'IBM Plex Mono', monospace;
+  margin-top: 2px;
+}
+
+.budget-td-range {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  white-space: nowrap;
+  vertical-align: top;
+  padding-top: 14px !important;
+}
+
+/* ─── BUDGET TABLE (existing, keep) ─── */
+.budget-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 16px 0; }
+
+.budget-table th {
+  background: var(--ink); color: var(--paper);
+  padding: 12px 16px; text-align: left; font-weight: 600;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+}
+
+.budget-table th:first-child { border-radius: var(--radius-lg) 0 0 0; }
+.budget-table th:last-child { border-radius: 0 var(--radius-lg) 0 0; }
+.budget-table td { padding: 12px 16px; border-bottom: 1px solid var(--rule-light); color: var(--ink-secondary); }
+
+/* ─── FOLDER TREE (LIGHT) ─── */
+.folder-tree-light {
+  background: var(--paper-card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  margin: 12px 0;
+  overflow-x: auto;
+}
+
+.folder-tree-light pre {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--ink-secondary);
+  margin: 0;
+  white-space: pre;
+}
+
+/* ─── TEMPLATE PREVIEW ─── */
+.template-preview {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin: 12px 0;
+}
+
+.template-section {
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--rule-light);
+}
+
+.template-section:last-child { border-bottom: none; }
+
+.template-heading {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.template-subheading {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent-light);
+  margin-bottom: 6px;
+}
+
+.template-body {
+  font-size: 14px;
+  color: var(--ink-muted);
+  line-height: 1.7;
+  padding-left: 16px;
+}
+
+.template-body div { margin-bottom: 2px; }
+
+.template-subsection {
+  margin-top: 14px;
+  padding-left: 12px;
+  border-left: 2px solid var(--rule-light);
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+/* ─── DIFF EXAMPLE ─── */
+.diff-example {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.diff-header {
+  background: var(--paper-warm);
+  padding: 14px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+
+.diff-summary {
+  padding: 18px 24px;
+  font-size: 14px;
+  color: var(--ink-secondary);
+  line-height: 1.65;
+  border-bottom: 1px solid var(--rule-light);
+}
+
+.diff-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.diff-block {
+  padding: 20px 24px;
+}
+
+.diff-current {
+  background: var(--paper-card);
+  border-right: 1px solid var(--rule-light);
+}
+
+.diff-proposed {
+  background: var(--teal-wash);
+}
+
+.diff-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule-light);
+}
+
+.diff-current .diff-label { color: var(--ink-light); }
+.diff-proposed .diff-label { color: var(--teal); }
+
+.diff-content {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-secondary);
+}
+
+.diff-field { margin-bottom: 4px; }
+
+.diff-key {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.diff-indent { padding-left: 20px; }
+
+.diff-added {
+  color: var(--teal);
+  font-weight: 500;
+  background: rgba(42,107,107,0.08);
+  padding: 2px 6px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.diff-source {
+  padding: 14px 24px;
+  font-size: 13px;
+  color: var(--ink-light);
+  border-top: 1px solid var(--rule-light);
+  font-style: italic;
+}
+
+/* ─── FOLDER TREE (DARK — kept for reference) ─── */
+.folder-tree {
+  background: var(--ink); color: var(--ink-faint);
+  border-radius: var(--radius-lg); padding: 28px 32px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px; line-height: 1.9; overflow-x: auto; margin: 12px 0;
+}
+
+.folder-tree .f { color: #7eb8da; }
+.folder-tree .d { color: #c4a87c; }
+.folder-tree .m { color: #8cc084; }
+.folder-tree .t { color: #666; }
+
+/* ─── CODE BLOCK ─── */
+.code-block {
+  background: var(--ink); color: #b8b0a4;
+  border-radius: var(--radius-lg); padding: 24px 28px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px; line-height: 1.85; overflow-x: auto; margin: 16px 0;
+}
+
+.code-block .add { color: #8cc084; }
+.code-block .rem { color: #d48a8a; }
+.code-block .ctx { color: #7a7265; }
+
+/* ─── USE CASE GRID ─── */
+.uc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0; }
+
+.uc-card {
+  background: var(--paper-card); border: 1px solid var(--rule);
+  border-radius: var(--radius-lg); padding: 26px 28px;
+  box-shadow: var(--shadow-sm); transition: box-shadow 0.2s;
+}
+
+.uc-card:hover { box-shadow: var(--shadow-md); }
+
+.uc-card .uc-num {
+  font-size: 10px; font-weight: 700; color: var(--accent);
+  text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;
+}
+
+.uc-card h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 8px;
+}
+
+.uc-card p { font-size: 14px; color: var(--ink-muted); line-height: 1.65; }
+
+/* ─── FILE MODEL CHIPS ─── */
+.file-chips {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;
+  margin: 16px 0;
+}
+
+.file-chip {
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  border: 1px solid;
+}
+
+.file-chip .chip-label {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.file-chip .chip-name {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 4px;
+}
+
+.file-chip .chip-desc { font-size: 12px; }
+
+.chip-required { background: var(--accent-wash); border-color: var(--accent-border); }
+.chip-required .chip-label { color: var(--accent); }
+.chip-required .chip-desc { color: var(--accent-light); }
+
+.chip-ai { background: var(--teal-wash); border-color: var(--teal-border); }
+.chip-ai .chip-label { color: var(--teal); }
+.chip-ai .chip-desc { color: var(--teal); }
+
+.chip-public { background: var(--olive-wash); border-color: var(--olive-border); }
+.chip-public .chip-label { color: var(--olive); }
+.chip-public .chip-desc { color: var(--olive); }
+
+/* ─── RISK GRID ─── */
+.risk-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px;
+}
+
+.risk-card {
+  background: var(--paper-card); border: 1px solid var(--rule);
+  border-radius: var(--radius-lg); padding: 24px 26px;
+  box-shadow: var(--shadow-sm);
+  border-top: 3px solid var(--accent-border);
+}
+
+.risk-card h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 6px;
+}
+
+.risk-card p { font-size: 14px; color: var(--ink-muted); line-height: 1.65; }
+
+/* ─── DECISION LIST ─── */
+.decision-list { counter-reset: dec; margin: 20px 0; }
+
+.decision-item {
+  counter-increment: dec;
+  padding: 16px 0 16px 44px;
+  position: relative;
+  font-size: 15px; color: var(--ink-secondary); line-height: 1.65;
+  border-bottom: 1px solid var(--rule-light);
+}
+
+.decision-item:last-child { border-bottom: none; }
+
+.decision-item::before {
+  content: counter(dec);
+  position: absolute; left: 0; top: 16px;
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1.5px solid var(--rule);
+  color: var(--ink-light);
+  font-size: 12px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.decision-item strong { color: var(--ink); }
+
+/* ─── NEXT STEP ROW ─── */
+.next-step {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule-light);
+}
+
+.next-step:last-child { border-bottom: none; }
+
+.next-step .step-num {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.next-step strong { font-size: 15px; color: var(--ink); display: block; margin-bottom: 2px; }
+.next-step span { font-size: 14px; color: var(--ink-muted); }
+
+/* ─── THREE-COLUMN IDENTITY ─── */
+.identity-row {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px;
+  background: var(--rule); border: 1px solid var(--rule); border-radius: var(--radius-lg);
+  overflow: hidden; margin: 24px 0;
+}
+
+.identity-cell {
+  background: var(--paper-card); padding: 26px 24px;
+}
+
+.identity-cell .id-label {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.1em; margin-bottom: 8px;
+}
+
+.identity-cell p { font-size: 14px; color: var(--ink-muted); line-height: 1.6; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; }
+  .hero { padding: 48px 28px 40px; }
+  .hero h1 { font-size: 30px; }
+  .content-area { padding: 36px 24px 60px; }
+  .uc-grid, .risk-grid { grid-template-columns: 1fr; }
+  .hero-meta { flex-wrap: wrap; gap: 20px; }
+  .stat-row { grid-template-columns: 1fr 1fr; }
+  .file-chips { grid-template-columns: 1fr; }
+  .identity-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- MODE TOGGLE (visible in both modes)                 -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="mode-toggle">
+  <button class="mode-btn active" data-mode="brief">The Brief</button>
+  <button class="mode-btn" data-mode="full">Full Proposal</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- BRIEF VIEW (5–10 minute read, single continuous page) -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="view view-brief active" id="view-brief">
+
+  <header class="brief-hero">
+    <div class="brief-hero-content">
+      <div class="brief-overline">The Brief · 5–10 Minute Read</div>
+      <h1>Curriculum Context Library &amp; Public Interface System</h1>
+      <p class="brief-lede">A phased proposal to build a centralized, AI-readable K–12 curriculum context system for Farmington Public Schools — solving the district's need for curriculum coherence while meeting Connecticut's July 2026 public-facing requirement.</p>
+      <div class="brief-meta">
+        <div><strong>For</strong>Eric Martin, Director of Curriculum</div>
+        <div><strong>By</strong>Andy Marshall &amp; TJ Neville</div>
+        <div><strong>Status</strong>Proposal for Review</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="brief-body">
+
+    <section class="brief-section">
+      <h2>The Situation</h2>
+      <p>Farmington Public Schools does not currently have a single place where K–12 curriculum lives. Stage 1 UbD maps exist in varying states of completeness, scattered across Google Drive folders, building shares, and individual teacher files. There is no documented districtwide procedure for how curriculum leaders should submit or update curriculum. This makes curriculum difficult to maintain, difficult to communicate publicly, and difficult to use consistently with emerging AI tools.</p>
+      <p>Meanwhile, Connecticut now requires districts to maintain a public-facing curriculum presence by July 1, 2026. Rather than treating this as a standalone compliance task, this proposal treats it as a forcing function for infrastructure the district needs anyway.</p>
+    </section>
+
+    <section class="brief-section">
+      <h2>What We're Proposing</h2>
+      <p>A centralized, AI-readable K–12 <strong>Curriculum Context System</strong> — more than a file library. It serves as a structured source of truth that supports public maps, AI workflows, faculty-facing interfaces, and long-term curriculum coherence. The public-facing site is generated as a <em>view on the library</em>, not a separate artifact, keeping district effort concentrated on the asset with the greatest long-term value.</p>
+      <p>The recommended approach is a <strong>hybrid local + Google Drive model</strong> with human-in-the-loop automation. Each course or curriculum entity begins with one required file — <code>curriculum-context.md</code> — containing overview, unit summaries, enduring understandings, essential questions, priority standards, and related district frameworks. Additional files (AI context bundles, public-facing maps) are added only when needed.</p>
+    </section>
+
+    <section class="brief-section">
+      <h2>How It Works</h2>
+      <p><strong>Curriculum updates</strong> flow through a governed workflow. Source materials enter a staging area. Automation reviews the material and drafts a proposal with a plain-language summary, a diff-style comparison showing the exact proposed edits, and references to the source documents. The Curriculum Director reviews and approves — nothing goes live without direct approval. Only then does the <code>curriculum-context.md</code> file update, with related AI bundles and public outputs refreshed as needed and prior versions archived.</p>
+      <p><strong>Public publishing</strong> works the same way in reverse. Approved internal context becomes the source for draft public Level 1 maps, which the Curriculum Director reviews before anything reaches the district website. The public site never becomes its own disconnected curriculum product.</p>
+      <p><strong>AI tools</strong> (Gemini, NotebookLM, Claude) become more useful because they are grounded in approved district context. Six concrete use cases emerge: curriculum navigation, instructional planning support, curriculum revision, public communication, cross-grade coherence work, and teacher onboarding. The guiding principle: AI does not own the curriculum — it becomes useful <em>because</em> it is grounded in approved district context.</p>
+    </section>
+
+    <section class="brief-section">
+      <h2>The Plan</h2>
+      <p>The project unfolds across five phases over roughly eighteen months. <strong>Phase 1 (Spring 2026)</strong> is foundation work done during regular hours — proposal approval, initial tool decisions, draft templates and procedures, identification of a pilot scope, and budget confirmation.</p>
+      <p><strong>Phase 2 (Summer 2026)</strong> is the stipend window. The goal is not a completed K–12 library, but infrastructure and a working proof of concept: file system built, governance documents created, core template finalized, ingestion workflow tested, one pilot curriculum slice ingested end-to-end, and a written project plan submitted before July 1, 2026 as evidence of good-faith progress toward the state requirement.</p>
+      <p><strong>Phase 3 (Fall 2026)</strong> launches the governance system, with the project workstation configured, curriculum leader training started, and a pilot group using the submission workflow. <strong>Phase 4 (2026–27 school year)</strong> drives phased K–12 ingestion through the normal curriculum update cycle. <strong>Phase 5 (Spring 2027 onward)</strong> brings the public-facing interface online and opens up downstream use cases: faculty-facing interfaces, scope-and-sequence views, standards crosswalks, and iterative revision supports.</p>
+    </section>
+
+    <section class="brief-section">
+      <h2>Who Does What</h2>
+      <p>The <strong>Curriculum Director</strong> is the primary owner. They approve structural decisions, content changes, and public-facing outputs, and they set priorities for rollout and refinement. <strong>Technology Integration Specialists</strong> (Andy and TJ) co-design the structure, build the first version, establish the ingestion and automation workflows, train staff, and support maintenance. <strong>Department leaders and curriculum specialists</strong> submit source documents, clarify intended curriculum meaning, and support ongoing content maintenance.</p>
+      <p>The guiding principle: curriculum ownership stays with curriculum leadership, technical design and workflow support stay with Tech Integration Specialists, and content contributions are distributed to the people closest to the curriculum itself.</p>
+    </section>
+
+    <section class="brief-section">
+      <h2>The Budget</h2>
+      <p>Phase 1 requires no budget. <strong>Phase 2</strong> includes the summer stipend (80 hours each for Andy and TJ, per FEA contract), a one-time ~$600–800 workstation for the Curriculum Director's office, and AI tool access at $75–$125 per month depending on platform choice — OpenAI/Codex at $25/seat × 3 seats, or Anthropic/Claude at $25/seat × 5 seat minimum. The district selects one platform before Phase 2 begins.</p>
+      <p><strong>Phases 3 &amp; 4</strong> are a platform evaluation checkpoint. After real usage data from the pilot, the district decides whether to continue with the Phase 2 platform or switch, and whether to stay month-to-month or move to annual licenses at reduced rates ($20 per seat per month under annual licensing, for either platform). <strong>Phase 5</strong> maintains at minimum the seats established earlier, with ongoing costs ranging from $60 to $125 per month depending on the path taken.</p>
+    </section>
+
+    <section class="brief-section">
+      <h2>What's Still Open</h2>
+      <p>The proposal establishes direction and architecture, but twelve implementation decisions are intentionally left open for co-creation with the Curriculum Director. These include the rigidity of the folder structure, whether to use one template or separate elementary and secondary variations, the cadence of review and approval, the balance between automation and human review, teacher access models for Phase 1, and what success looks like at each milestone. Direction is set; the details remain collaborative.</p>
+    </section>
+
+    <section class="brief-section">
+      <h2>Why Now</h2>
+      <p>The July 1, 2026 Connecticut requirement is the forcing function, but not the true reason. FPS needs centralized curriculum storage, documented update procedures, and a durable curriculum context system regardless of the state deadline. The deadline makes the timing defensible and gives the district an opportunity to build infrastructure with long-term value rather than treating compliance as a standalone task.</p>
+    </section>
+
+    <section class="brief-section brief-next">
+      <h2>Next Steps</h2>
+      <ol class="brief-steps">
+        <li><strong>Review and feedback.</strong> The Director of Curriculum reviews this proposal and provides direction.</li>
+        <li><strong>Budget confirmation.</strong> Confirm the stipend budget and initial tool / infrastructure decisions.</li>
+        <li><strong>Phase 2 Planning Meeting.</strong> Before the summer begins, confirm the pilot scope and curriculum slice, finalize the platform selection, lock in the core template and folder conventions, and agree on the success criteria and deliverables for the stipend window.</li>
+      </ol>
+      <p class="brief-cta">Ready to go deeper? Open the <button class="brief-link" data-switch="full">Full Proposal</button> for the complete workflow diagrams, folder structure, RACI matrix, phased budget detail, and open design decisions.</p>
+    </section>
+
+  </div>
+
+  <footer class="brief-footer">
+    Prepared by Andy Marshall &amp; TJ Neville · Farmington Public Schools
+  </footer>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- FULL VIEW (interactive proposal with sidebar)       -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="view view-full" id="view-full">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <h2>Curriculum Context Library</h2>
+    <span>Project Proposal</span>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-label">Contents</div>
+    <button class="nav-link active" data-section="problem">Problem &amp; Background</button>
+    <button class="nav-link" data-section="system">What the System Is</button>
+    <button class="nav-link" data-section="structure">Structure &amp; File Model</button>
+    <button class="nav-link" data-section="workflows">Workflows</button>
+    <button class="nav-link" data-section="ai">AI Use Model</button>
+    <button class="nav-link" data-section="phases">Phased Plan</button>
+    <button class="nav-link" data-section="governance">Governance &amp; Budget</button>
+    <button class="nav-link" data-section="risks">Risks &amp; Why Now</button>
+    <button class="nav-link" data-section="next">Next Steps &amp; Open Decisions</button>
+  </div>
+  <div class="sidebar-footer">
+    Prepared by<br>Andy Marshall &amp; TJ Neville<br>Farmington Public Schools
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <header class="hero">
+    <div class="hero-content">
+      <div class="hero-overline">Project Proposal</div>
+      <h1>Curriculum Context Library &amp; Public Interface System</h1>
+      <p class="hero-lede">A phased proposal to build a centralized, AI-readable K–12 curriculum context system for Farmington Public Schools — solving the district's need for curriculum coherence while meeting Connecticut's July 2026 public-facing requirement.</p>
+      <div class="hero-meta">
+        <div class="hero-meta-item"><strong>Prepared for</strong>Eric Martin, Director of Curriculum</div>
+        <div class="hero-meta-item"><strong>Prepared by</strong>Andy Marshall &amp; TJ Neville</div>
+        <div class="hero-meta-item"><strong>Status</strong>Proposal for Review</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="content-area">
+
+    <!-- ═══════ PROBLEM ═══════ -->
+    <div class="section active" id="problem">
+      <div class="section-header">
+        <h2>Problem &amp; Background</h2>
+        <p>The two realities that make this work necessary.</p>
+      </div>
+
+      <div class="card">
+        <h3>The Storage Problem</h3>
+        <p>FPS currently has <strong>no single, structured location</strong> where K–12 curriculum documents live, and <strong>no documented districtwide procedure</strong> for how curriculum leaders should submit or update curriculum. Stage 1 UbD maps exist in varying states of completeness, formatting, and age — scattered across Google Drive folders, building shares, and individual teacher files.</p>
+        <p style="margin-top:10px;">This makes curriculum difficult to maintain, difficult to communicate publicly, and difficult to use consistently across new AI-enabled workflows.</p>
+      </div>
+
+      <div class="card">
+        <h3>The State Requirement</h3>
+        <p>Connecticut now requires districts to maintain a <strong>public-facing curriculum presence by July 1, 2026</strong>. We do not recommend treating this as a standalone compliance task. Instead, we recommend treating it as a forcing function for work the district needs to do anyway: centralized curriculum organization, documented update procedures, and a sustainable system for future curriculum use and revision.</p>
+      </div>
+
+      <div class="pull-quote">
+        This proposal creates a path to a defensible public-facing curriculum presence while building durable infrastructure the district can continue using well beyond the initial compliance deadline.
+        <cite>Guiding Position</cite>
+      </div>
+    </div>
+
+    <!-- ═══════ SYSTEM ═══════ -->
+    <div class="section" id="system">
+      <div class="section-header">
+        <h2>What the System Is</h2>
+        <p>Three connected ways to understand this system.</p>
+      </div>
+
+      <div class="identity-row">
+        <div class="identity-cell">
+          <div class="id-label" style="color:var(--accent);">Structured Repository</div>
+          <p>A centralized store of curriculum context organized for humans and machines alike.</p>
+        </div>
+        <div class="identity-cell">
+          <div class="id-label" style="color:var(--teal);">Internal → Public Bridge</div>
+          <p>A governed path between internal curriculum documentation and public-facing maps.</p>
+        </div>
+        <div class="identity-cell">
+          <div class="id-label" style="color:var(--olive);">AI-Ready Knowledge System</div>
+          <p>A structured context source for curriculum-grounded AI workflows and tools.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Layers of Use</h3>
+        <p>This is not just a curriculum library in the narrow sense. It supports:</p>
+        <ul>
+          <li>Public Level 1 curriculum maps</li>
+          <li>Educator-facing AI workflows</li>
+          <li>Future faculty-facing curriculum interfaces</li>
+          <li>Curriculum revision and maintenance</li>
+          <li>Cross-grade and cross-content analysis over time</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Platform &amp; Tool Model</h3>
+        <p>The durable asset should be the <strong>system architecture</strong>, not any single AI platform.</p>
+        <ul>
+          <li><strong>Google Drive</strong> — primary staff access layer</li>
+          <li><strong>Local mirrored file system</strong> — structural source environment</li>
+          <li><strong>Gemini &amp; NotebookLM</strong> — likely educator-facing AI tools in Phase 1</li>
+          <li><strong>Claude Team / Cowork</strong> — possible workflow-automation support, subject to governance</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══════ STRUCTURE ═══════ -->
+    <div class="section" id="structure">
+      <div class="section-header">
+        <h2>Structure &amp; File Model</h2>
+        <p>One core file, additional files only when needed — plus the architecture that holds it together.</p>
+      </div>
+
+      <div class="pull-quote">
+        Each course or curriculum entity begins with one required file — curriculum-context.md. This is one of the most important design decisions in the proposal.
+        <cite>Core Design Principle</cite>
+      </div>
+
+      <div class="prose">
+        <p>Without this logic, the system could quickly become too complicated to build, too hard to maintain, too confusing for staff, and too fragmented for AI workflows. A single core file reduces file sprawl, makes ingestion easier, gives staff one main place to look, gives AI tools a cleaner context source, and makes public publishing easier to derive from approved content.</p>
+      </div>
+
+      <div class="card">
+        <h3>What Belongs in the Core File</h3>
+        <ul>
+          <li>Overview and course / grade-level purpose</li>
+          <li>Unit summaries</li>
+          <li>Enduring understandings &amp; essential questions</li>
+          <li>Priority standards</li>
+          <li>Related district frameworks</li>
+          <li>Internal notes as needed</li>
+        </ul>
+        <h4 style="margin-top:16px;">What Does NOT Need to Be Required at First</h4>
+        <p>context-bundle.md, public-level-1-map.md, assessment notes, differentiation notes, resources, and pacing guidance. These can be added when the workflow calls for them.</p>
+      </div>
+
+      <div class="file-chips">
+        <div class="file-chip chip-required">
+          <div class="chip-label">Required</div>
+          <div class="chip-name">curriculum-context.md</div>
+          <div class="chip-desc">Core source of truth</div>
+        </div>
+        <div class="file-chip chip-ai">
+          <div class="chip-label">When Needed — AI</div>
+          <div class="chip-name">context-bundle.md</div>
+          <div class="chip-desc">Curated AI-ready context</div>
+        </div>
+        <div class="file-chip chip-public">
+          <div class="chip-label">When Needed — Public</div>
+          <div class="chip-name">public-level-1-map.md</div>
+          <div class="chip-desc">Reviewed public output</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Structural Flexibility by Level</h3>
+        <p><strong>Secondary:</strong> Likely one curriculum-context.md per course.</p>
+        <p><strong>Elementary:</strong> Likely one per grade-level curriculum area, content area, or another agreed-upon structure.</p>
+      </div>
+
+      <div class="card">
+        <h3>Sample Folder Structure</h3>
+        <p style="margin-bottom:14px;">This sample makes the proposal concrete without locking the district into one exact structure. A strong folder structure creates the foundation for easier maintenance, cleaner AI workflows, safer publishing, and clearer governance.</p>
+        <div class="folder-tree-light"><pre>Curriculum-Context-Map/
+│
+├── 00_System/
+│   ├── README.md
+│   ├── governance/
+│   ├── templates/
+│   ├── conventions/
+│   └── workflows/
+│
+├── 01_District_Context/
+│   ├── district-ai-guidance.md
+│   ├── framework-for-teaching-and-learning.md
+│   ├── vision-of-the-global-citizen.md
+│   ├── tech-expectations-by-grade.md
+│   └── district-curriculum-principles.md
+│
+├── 02_Grade-Bands/
+│   ├── K-6/
+│   │   ├── grade-00-kindergarten/
+│   │   │   ├── ELA/                ← curriculum-context.md + optional files
+│   │   │   ├── Math/
+│   │   │   ├── Science/
+│   │   │   └── Social-Studies/
+│   │   ├── grade-01/
+│   │   ├── grade-02/
+│   │   ├── grade-03/
+│   │   ├── grade-04/
+│   │   ├── grade-05/
+│   │   └── grade-06/
+│   └── 7-8/
+│       ├── grade-07/
+│       └── grade-08/
+│
+├── 03_Departments/
+│   ├── ELA/
+│   │   ├── 00_department-overview/
+│   │   │   └── curriculum-context.md
+│   │   ├── courses/
+│   │   │   ├── grade-07-ela/
+│   │   │   │   ├── curriculum-context.md
+│   │   │   │   ├── context-bundle.md
+│   │   │   │   ├── public-level-1-map.md
+│   │   │   │   ├── assessments/
+│   │   │   │   ├── resources/
+│   │   │   │   └── drafts/
+│   │   │   ├── grade-08-ela/
+│   │   │   ├── english-9/
+│   │   │   └── english-10/
+│   │   └── archive/
+│   ├── Math/
+│   ├── Science/
+│   ├── Social-Studies/
+│   ├── World-Language/
+│   ├── Arts/
+│   ├── Health-PE/
+│   └── Other/
+│
+├── 04_Public_Outputs/
+│   ├── website-drafts/
+│   ├── approved-public-maps/
+│   └── publishing-archive/
+│
+├── 05_AI_Context_Bundles/
+│   ├── district/
+│   ├── grade-band/
+│   ├── grade-level/
+│   ├── department/
+│   └── course-unit/
+│
+├── 06_Source_Documents/
+│   ├── submitted-native-files/
+│   ├── converted-markdown/
+│   └── ingestion-staging/
+│
+└── 99_Archive/
+    ├── retired-content/
+    ├── old-versions/
+    └── superseded-public-maps/</pre>
+        </div>
+        <p style="font-size:13px;color:var(--ink-light);margin-top:12px;font-style:italic;">This structure intentionally separates system rules, district context, grade-band organization, department working files, AI bundles, public outputs, source ingestion, and archived materials.</p>
+      </div>
+
+      <!-- COLLAPSIBLE: Template -->
+      <button class="detail-toggle" data-target="detail-template">
+        <span class="toggle-icon">▸</span>
+        Sample Core Markdown Template
+        <span class="toggle-hint">Expand</span>
+      </button>
+      <div class="detail-panel" id="detail-template">
+        <p style="font-size:14px;color:var(--ink-muted);margin-bottom:14px;">A starting template for co-design. The district may later create elementary and secondary variations.</p>
+        <div class="template-preview">
+          <div class="template-section">
+            <div class="template-heading"># Curriculum Context</div>
+          </div>
+
+          <div class="template-section">
+            <div class="template-heading">## Metadata</div>
+            <div class="template-body">
+              <div>Title:</div>
+              <div>Grade Level(s):</div>
+              <div>Department / Content Area:</div>
+              <div>Course / Grade Band / Program:</div>
+              <div>Status: <em>Draft / Review / Approved</em></div>
+              <div>Last Updated:</div>
+              <div>Approved By:</div>
+            </div>
+          </div>
+
+          <div class="template-section">
+            <div class="template-heading">## Overview</div>
+            <div class="template-body">Brief summary of the course, grade-level curriculum, or curriculum area.</div>
+          </div>
+
+          <div class="template-section">
+            <div class="template-heading">## Course or Grade-Level Purpose</div>
+            <div class="template-body">What is this course designed to help students know, understand, and do?</div>
+          </div>
+
+          <div class="template-section">
+            <div class="template-heading">## Units</div>
+            <div class="template-subsection">
+              <div class="template-subheading">### Unit 1</div>
+              <div class="template-body">
+                <div>Title:</div>
+                <div>Summary:</div>
+                <div>Enduring Understandings:</div>
+                <div>Essential Questions:</div>
+                <div>Priority Standards:</div>
+              </div>
+            </div>
+            <div class="template-subsection">
+              <div class="template-subheading">### Unit 2</div>
+              <div class="template-body"><em>(same structure repeats for each unit)</em></div>
+            </div>
+          </div>
+
+          <div class="template-section">
+            <div class="template-heading">## Priority Standards Overview</div>
+            <div class="template-body">A consolidated view of the most important standards across all units.</div>
+          </div>
+
+          <div class="template-section">
+            <div class="template-heading">## Enduring Understandings Overview</div>
+            <div class="template-body">Consolidated understandings students should retain beyond the course.</div>
+          </div>
+
+          <div class="template-section">
+            <div class="template-heading">## Essential Questions Overview</div>
+            <div class="template-body">Consolidated inquiry questions that run across the curriculum.</div>
+          </div>
+
+          <div class="template-section">
+            <div class="template-heading">## Related District Frameworks</div>
+            <div class="template-body">
+              <div>Framework for Teaching and Learning</div>
+              <div>Vision of the Global Citizen</div>
+              <div>Tech Expectations by Grade</div>
+              <div>District AI Guidance</div>
+            </div>
+          </div>
+
+          <div class="template-section">
+            <div class="template-heading">## Internal Notes</div>
+            <div class="template-body">District-only notes or implementation context not intended for public view.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ═══════ WORKFLOWS ═══════ -->
+    <div class="section" id="workflows">
+      <div class="section-header">
+        <h2>Workflows</h2>
+        <p>How curriculum moves through the system — from submission to publishing.</p>
+      </div>
+
+      <div class="card">
+        <h3>Curriculum Update Workflow</h3>
+        <p style="margin-bottom:18px;">The update workflow is intentionally <strong>human-in-the-loop</strong>. Automation supports — it does not replace — the Curriculum Director's review authority.</p>
+
+        <div class="workflow">
+          <div class="wf-step">
+            <div class="wf-track"><div class="wf-dot">1</div><div class="wf-line"></div></div>
+            <div class="wf-body"><h4>Source Materials Submitted</h4><p>Department leaders or curriculum specialists submit updated source materials.</p></div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-track"><div class="wf-dot">2</div><div class="wf-line"></div></div>
+            <div class="wf-body"><h4>Files Enter Ingestion / Staging</h4><p>Files are placed in the staging area — never directly in the live system.</p></div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-track"><div class="wf-dot">3</div><div class="wf-line"></div></div>
+            <div class="wf-body"><h4>Automation Reviews New Materials</h4><p>The system checks new files and determines likely changes to existing context.</p></div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-track"><div class="wf-dot">4</div><div class="wf-line"></div></div>
+            <div class="wf-body"><h4>Proposed Update Created</h4><p>Plain-language summary, diff-style comparison, and source references generated.</p></div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-track"><div class="wf-dot">5</div><div class="wf-line"></div></div>
+            <div class="wf-body"><h4>Curriculum Director Reviews</h4><p>Approve, revise, or hold the proposed change.</p></div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-track"><div class="wf-dot">6</div><div class="wf-line"></div></div>
+            <div class="wf-body"><h4>Approved Version Becomes Current</h4><p>Only approved changes are promoted to the live curriculum-context.md.</p></div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-track"><div class="wf-dot">7</div><div class="wf-line"></div></div>
+            <div class="wf-body"><h4>Related Outputs Updated</h4><p>AI bundles and public-facing files updated if needed.</p></div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-track"><div class="wf-dot">8</div></div>
+            <div class="wf-body"><h4>Prior Versions Archived</h4><p>Older versions saved for traceability.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>What a Proposed Update Looks Like</h3>
+        <p style="margin-bottom:16px;">At Step 4, the system generates a proposal for the Curriculum Director's review. The proposal includes a plain-language summary, references to the source documents that informed the change, and a before-and-after comparison showing exactly what would be modified.</p>
+
+        <div class="diff-example">
+          <div class="diff-header">Example: Proposed Change to Grade 4 Science, Unit 2</div>
+
+          <div class="diff-summary">
+            <strong>Summary of proposed changes:</strong> The unit title has been updated to reflect a broader focus on interdependence. One new essential question has been added based on the revised unit plan submitted by the Grade 4 Science team.
+          </div>
+
+          <div class="diff-pair">
+            <div class="diff-block diff-current">
+              <div class="diff-label">Current Version</div>
+              <div class="diff-content">
+                <div class="diff-field"><span class="diff-key">Title:</span> Ecosystems</div>
+                <div class="diff-field"><span class="diff-key">Essential Questions:</span></div>
+                <div class="diff-field diff-indent">How do living things depend on one another?</div>
+              </div>
+            </div>
+            <div class="diff-block diff-proposed">
+              <div class="diff-label">Proposed Version</div>
+              <div class="diff-content">
+                <div class="diff-field"><span class="diff-key">Title:</span> Ecosystems and Interdependence</div>
+                <div class="diff-field"><span class="diff-key">Essential Questions:</span></div>
+                <div class="diff-field diff-indent">How do living things depend on one another?</div>
+                <div class="diff-field diff-indent diff-added">How do changes in one part of an ecosystem affect the whole?</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="diff-source">
+            <strong>Source:</strong> Updated unit plan submitted by Grade 4 Science team (March 2027)
+          </div>
+        </div>
+
+        <p style="font-size:13px;color:var(--ink-light);margin-top:12px;font-style:italic;">In practice, additions could be highlighted in green and removals in red for even quicker scanning.</p>
+      </div>
+
+      <div class="card">
+        <h3>Public Level 1 Map Workflow</h3>
+        <p style="margin-bottom:18px;">The public map is a <strong>derived output</strong>, not a separate source of truth.</p>
+
+        <div class="workflow">
+          <div class="wf-step">
+            <div class="wf-track"><div class="wf-dot">1</div><div class="wf-line"></div></div>
+            <div class="wf-body"><h4>Approved curriculum-context.md Identified</h4><p>Only approved internal context is eligible for public publishing.</p></div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-track"><div class="wf-dot">2</div><div class="wf-line"></div></div>
+            <div class="wf-body"><h4>Public-Facing Fields Extracted</h4><p>Course titles, essential questions, priority standards, and unit summaries.</p></div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-track"><div class="wf-dot">3</div><div class="wf-line"></div></div>
+            <div class="wf-body"><h4>Draft public-level-1-map.md Generated</h4><p>Automation drafts the public version with a publication summary showing what is new, revised, or removed.</p></div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-track"><div class="wf-dot">4</div><div class="wf-line"></div></div>
+            <div class="wf-body"><h4>Curriculum Director Reviews &amp; Approves</h4><p>Human review gate before anything goes public.</p></div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-track"><div class="wf-dot">5</div></div>
+            <div class="wf-body"><h4>Published to District Website</h4><p>Approved version goes live. Prior public versions archived.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pull-quote">
+        Approved curriculum context → draft public map → review → publish. The public site never becomes its own disconnected curriculum product.
+        <cite>Key Design Idea</cite>
+      </div>
+    </div>
+
+    <!-- ═══════ AI ═══════ -->
+    <div class="section" id="ai">
+      <div class="section-header">
+        <h2>AI Use Model</h2>
+        <p>How the system makes AI more useful by grounding it in approved district context.</p>
+      </div>
+
+      <div class="pull-quote">
+        AI should not own the curriculum. It should become more useful because it is grounded in approved district curriculum context.
+        <cite>Design Principle</cite>
+      </div>
+
+      <div class="card" style="margin-bottom:28px;">
+        <h3>First-Phase Access</h3>
+        <p>Teachers would primarily access the system through Google Drive, Gemini workflows, and NotebookLM workflows. Curated context bundles are preferred when consistency matters.</p>
+      </div>
+
+      <div class="uc-grid">
+        <div class="uc-card">
+          <div class="uc-num">Understanding</div>
+          <h4>Curriculum Navigation</h4>
+          <p>Generate summaries of a course or unit, answer questions about standards and EQs, support new teacher orientation. Faster onboarding, less repeated explanation.</p>
+        </div>
+        <div class="uc-card">
+          <div class="uc-num">Planning</div>
+          <h4>Instructional Planning</h4>
+          <p>Generate aligned lesson ideas, suggest differentiated entry points, propose strategies connected to FTL and VOGC. Less generic AI output, better district alignment.</p>
+        </div>
+        <div class="uc-card">
+          <div class="uc-num">Revision</div>
+          <h4>Curriculum Maintenance</h4>
+          <p>Summarize proposed changes, identify where new documents affect existing context, support review conversations. More efficient revision cycles.</p>
+        </div>
+        <div class="uc-card">
+          <div class="uc-num">Communication</div>
+          <h4>Public &amp; Family-Facing</h4>
+          <p>Draft public Level 1 language, create family-friendly summaries, verify source alignment. More sustainable public communication.</p>
+        </div>
+        <div class="uc-card">
+          <div class="uc-num">Coherence</div>
+          <h4>Cross-Grade Insight</h4>
+          <p>Surface recurring themes across grades, support vertical articulation, analyze curriculum across departments. Stronger K–12 coherence.</p>
+        </div>
+        <div class="uc-card">
+          <div class="uc-num">Onboarding</div>
+          <h4>Teacher Support</h4>
+          <p>Quick-start summaries for new staff, curriculum digests, source-grounded exploration. More equitable access to curriculum understanding.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:8px;">
+        <h3>Guardrails</h3>
+        <ul>
+          <li>Approved curriculum context remains the source of truth</li>
+          <li>AI-generated outputs are reviewed by educators</li>
+          <li>Public-facing content is reviewed before publication</li>
+          <li>Internal-only content remains separate from public materials</li>
+          <li>Context bundles are preferred when consistency matters</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══════ PHASES ═══════ -->
+    <div class="section" id="phases">
+      <div class="section-header">
+        <h2>Phased Plan</h2>
+        <p>A responsible build-out from foundation through full deployment.</p>
+      </div>
+
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-marker"><div class="tl-badge">1</div><div class="tl-line"></div></div>
+          <div class="tl-content">
+            <div class="tl-when">Spring 2026 — Regular Work Time</div>
+            <h4>Foundation</h4>
+            <ul>
+              <li>Proposal approval</li>
+              <li>Confirm initial tool stack</li>
+              <li>Draft folder structure, naming conventions, and core template</li>
+              <li>Draft submission, review, and update procedure</li>
+              <li>Identify pilot scope and confirm budget</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-marker"><div class="tl-badge">2</div><div class="tl-line"></div></div>
+          <div class="tl-content">
+            <div class="tl-when">Summer 2026 — Stipend Work</div>
+            <h4>Structure &amp; Pilot Ingestion</h4>
+            <p>The summer window should produce <strong>infrastructure and a working proof of concept</strong>, not a completed K–12 library.</p>
+            <ul>
+              <li>File organization system built and populated</li>
+              <li>Governance documents and README/navigation files created</li>
+              <li>Core markdown template finalized through iterative use</li>
+              <li>Ingestion and approval workflow tested</li>
+              <li>Pilot ingestion of a single curriculum slice</li>
+              <li>Prototype public-site generation against pilot data</li>
+              <li>Written project plan documenting progress and demonstrating a good-faith effort toward meeting the state's public-facing curriculum requirement, submitted before July 1, 2026</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-marker"><div class="tl-badge">3</div><div class="tl-line"></div></div>
+          <div class="tl-content">
+            <div class="tl-when">Fall 2026</div>
+            <h4>Workstation &amp; Governance Launch</h4>
+            <ul>
+              <li>Project workstation configured in Director of Curriculum's office</li>
+              <li>Curriculum leader training begins</li>
+              <li>Pilot group uses submission and review workflow</li>
+              <li>Teacher-facing AI workflows tested and improved</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-marker"><div class="tl-badge">4</div><div class="tl-line"></div></div>
+          <div class="tl-content">
+            <div class="tl-when">2026–27 School Year &amp; Beyond</div>
+            <h4>Phased Ingestion</h4>
+            <ul>
+              <li>Full K–12 ingestion through the normal curriculum update cycle</li>
+              <li>Department leaders submit through approved workflow</li>
+              <li>TJ and Andy support, coach, and fill gaps</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-marker"><div class="tl-badge">5</div></div>
+          <div class="tl-content">
+            <div class="tl-when">Spring 2027 Onward</div>
+            <h4>Public Interface &amp; Downstream Use</h4>
+            <ul>
+              <li>Public-facing curriculum interface generated from populated library</li>
+              <li>Faculty-facing interface, scope &amp; sequence views</li>
+              <li>Standards crosswalks, curriculum audits, iterative revision supports</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ GOVERNANCE ═══════ -->
+    <div class="section" id="governance">
+      <div class="section-header">
+        <h2>Governance &amp; Budget</h2>
+        <p>Clear ownership, shared responsibility, realistic costs.</p>
+      </div>
+
+      <div class="card">
+        <h3>Roles Summary</h3>
+        <p style="margin-bottom:8px;"><strong>Curriculum Director</strong> — primary owner; approves structural decisions, content changes, and public outputs.</p>
+        <p style="margin-bottom:8px;"><strong>Technology Integration Specialists</strong> — co-design, build, establish workflows, train, support.</p>
+        <p><strong>Department Leaders &amp; Curriculum Specialists</strong> — submit source documents, clarify intent, support maintenance.</p>
+      </div>
+
+      <div class="pull-quote">
+        Curriculum ownership remains with curriculum leadership. Technical design and workflow support are led by Technology Integration Specialists. Content contributions are distributed to department leaders and curriculum specialists over time.
+        <cite>Guiding Responsibility Principle</cite>
+      </div>
+
+      <!-- COLLAPSIBLE: RACI -->
+      <button class="detail-toggle" data-target="detail-raci">
+        <span class="toggle-icon">▸</span>
+        Full RACI Responsibility Matrix
+        <span class="toggle-hint">Expand</span>
+      </button>
+      <div class="detail-panel" id="detail-raci">
+        <p style="font-size:14px;color:var(--ink-muted);margin-bottom:12px;">
+          <span class="raci-badge raci-r" style="display:inline-flex;margin:0 2px;">R</span> Responsible &nbsp;
+          <span class="raci-badge raci-a" style="display:inline-flex;margin:0 2px;">A</span> Accountable &nbsp;
+          <span class="raci-badge raci-c" style="display:inline-flex;margin:0 2px;">C</span> Consulted &nbsp;
+          <span class="raci-badge raci-i" style="display:inline-flex;margin:0 2px;">I</span> Informed
+        </p>
+        <table class="raci-table">
+          <thead><tr><th style="width:44%;">Area of Work</th><th>Curriculum Dir.</th><th>Tech Int. Spec.</th><th>Dept. Leaders</th></tr></thead>
+          <tbody>
+            <tr><td>Define vision &amp; priorities</td><td><span class="raci-badge raci-a">A</span></td><td><span class="raci-badge raci-c">C</span></td><td><span class="raci-badge raci-i">I</span></td></tr>
+            <tr><td>Co-design folder structure &amp; templates</td><td><span class="raci-badge raci-a">A</span></td><td><span class="raci-badge raci-r">R</span></td><td><span class="raci-badge raci-c">C</span></td></tr>
+            <tr><td>Build first version of the system</td><td><span class="raci-badge raci-c">C</span></td><td><span class="raci-badge raci-r">R</span></td><td><span class="raci-badge raci-i">I</span></td></tr>
+            <tr><td>Establish ingestion &amp; automation workflow</td><td><span class="raci-badge raci-a">A</span></td><td><span class="raci-badge raci-r">R</span></td><td><span class="raci-badge raci-c">C</span></td></tr>
+            <tr><td>Submit source documents</td><td><span class="raci-badge raci-i">I</span></td><td><span class="raci-badge raci-i">I</span></td><td><span class="raci-badge raci-r">R</span></td></tr>
+            <tr><td>Generate proposed updates</td><td><span class="raci-badge raci-a">A</span></td><td><span class="raci-badge raci-r">R</span></td><td><span class="raci-badge raci-i">I</span></td></tr>
+            <tr><td>Review &amp; approve changes</td><td><span class="raci-badge raci-a">A</span></td><td><span class="raci-badge raci-c">C</span></td><td><span class="raci-badge raci-c">C</span></td></tr>
+            <tr><td>Update AI bundles</td><td><span class="raci-badge raci-a">A</span></td><td><span class="raci-badge raci-r">R</span></td><td><span class="raci-badge raci-c">C</span></td></tr>
+            <tr><td>Generate draft public maps</td><td><span class="raci-badge raci-a">A</span></td><td><span class="raci-badge raci-r">R</span></td><td><span class="raci-badge raci-i">I</span></td></tr>
+            <tr><td>Approve &amp; publish public content</td><td><span class="raci-badge raci-a">A</span></td><td><span class="raci-badge raci-c">C</span></td><td><span class="raci-badge raci-c">C</span></td></tr>
+            <tr><td>Train staff on system use</td><td><span class="raci-badge raci-c">C</span></td><td><span class="raci-badge raci-r">R</span></td><td><span class="raci-badge raci-i">I</span></td></tr>
+            <tr><td>Support maintenance over time</td><td><span class="raci-badge raci-a">A</span></td><td><span class="raci-badge raci-c">C</span></td><td><span class="raci-badge raci-r">R</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Budget by Phase</h3>
+        <p style="margin-bottom:24px;color:var(--ink-muted);font-size:14px;">Budget items are organized to align with the phased plan. Platform costs shown are for comparison — one platform would be selected before Phase 2 begins.</p>
+
+        <!-- Phase 1 -->
+        <div class="budget-phase">
+          <div class="budget-phase-header">
+            <span class="budget-phase-badge">Phase 1</span>
+            <span class="budget-phase-title">Foundation</span>
+            <span class="budget-phase-when">Spring 2026</span>
+          </div>
+          <div class="budget-phase-empty">No budget required. All Phase 1 work occurs within regular work time.</div>
+        </div>
+
+        <!-- Phase 2 -->
+        <div class="budget-phase">
+          <div class="budget-phase-header">
+            <span class="budget-phase-badge">Phase 2</span>
+            <span class="budget-phase-title">Structure &amp; Pilot Ingestion</span>
+            <span class="budget-phase-when">Summer 2026</span>
+          </div>
+          <table class="budget-table">
+            <thead><tr><th>Item</th><th>Description</th><th>Cost</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Summer stipend</strong></td>
+                <td>80 hours each for Andy Marshall &amp; TJ Neville, per FEA contract Article III.G</td>
+                <td>Per diem × 21.4 days</td>
+              </tr>
+              <tr>
+                <td><strong>AI tool access</strong></td>
+                <td>
+                  Initial seats/licenses for approved workflow and educator-facing AI tools. Month-to-month for this phase.
+                  <div class="budget-options">
+                    <div class="budget-option">
+                      <span class="budget-option-label">Option A — OpenAI / Codex</span>
+                      <span class="budget-option-cost">$25/seat · 3 seats · $75/mo</span>
+                    </div>
+                    <div class="budget-option">
+                      <span class="budget-option-label">Option B — Anthropic / Claude</span>
+                      <span class="budget-option-cost">$25/seat · 5 seats min · $125/mo</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="budget-td-range">$75–$125/mo</td>
+              </tr>
+              <tr>
+                <td><strong>Project workstation</strong></td>
+                <td>Dedicated Mac mini (or equivalent) for approval workflow, local sync, and system maintenance</td>
+                <td>~$600–800 <em style="font-size:12px;display:block;color:var(--ink-light);">one-time</em></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Phase 3 & 4 -->
+        <div class="budget-phase">
+          <div class="budget-phase-header">
+            <span class="budget-phase-badge">Phases 3 &amp; 4</span>
+            <span class="budget-phase-title">Governance Launch &amp; Phased Ingestion</span>
+            <span class="budget-phase-when">Fall 2026 — 2026–27</span>
+          </div>
+          <table class="budget-table">
+            <thead><tr><th>Item</th><th>Description</th><th>Cost</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>AI tool access</strong></td>
+                <td>
+                  At this stage, the district should evaluate the platform used during the Phase 2 pilot — assessing performance, educator feedback, and cost — before committing to continued use or switching to an alternative. The annual licensing decision is the natural trigger for this review.
+                  <div class="budget-options">
+                    <div class="budget-option">
+                      <span class="budget-option-label">Option 1 — Continue month-to-month</span>
+                      <span class="budget-option-cost">Same rates as Phase 2</span>
+                    </div>
+                    <div class="budget-option budget-option-highlight">
+                      <span class="budget-option-label">Option 2 — Annual licenses (recommended)</span>
+                      <div style="margin-top:4px;">
+                        <div class="budget-option-sub">OpenAI / Codex: $20/seat · 3 seats · $60/mo ($720/yr)</div>
+                        <div class="budget-option-sub">Anthropic / Claude: $20/seat · 5 seats min · $100/mo ($1,200/yr)</div>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td class="budget-td-range">$60–$125/mo</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Phase 5 -->
+        <div class="budget-phase" style="margin-bottom:0;">
+          <div class="budget-phase-header">
+            <span class="budget-phase-badge">Phase 5</span>
+            <span class="budget-phase-title">Public Interface &amp; Ongoing Use</span>
+            <span class="budget-phase-when">Spring 2027 Onward</span>
+          </div>
+          <table class="budget-table">
+            <thead><tr><th>Item</th><th>Description</th><th>Cost</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>AI tool access</strong></td>
+                <td>Maintain at minimum the same seats established in Phase 2. Ongoing costs will reflect either the month-to-month rates carried forward from Phase 2, or the annual license rates adopted during Phases 3 &amp; 4 if that path was chosen. Exact costs may grow if seat count expands as the system matures.</td>
+                <td class="budget-td-range" style="vertical-align:top; padding-top:14px;">
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; min-width:200px;">
+                    <div style="background:var(--rule-faint); border:1px solid var(--rule-light); border-radius:6px; padding:8px 10px;">
+                      <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-light); margin-bottom:4px;">OpenAI · Monthly</div>
+                      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink-secondary);">$75/mo</div>
+                    </div>
+                    <div style="background:var(--rule-faint); border:1px solid var(--rule-light); border-radius:6px; padding:8px 10px;">
+                      <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-light); margin-bottom:4px;">Anthropic · Monthly</div>
+                      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink-secondary);">$125/mo</div>
+                    </div>
+                    <div style="background:var(--teal-wash); border:1px solid var(--teal-border); border-radius:6px; padding:8px 10px;">
+                      <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--teal); margin-bottom:4px;">OpenAI · Annual</div>
+                      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink-secondary);">$60/mo <span style="font-size:11px; color:var(--ink-light);">($720/yr)</span></div>
+                    </div>
+                    <div style="background:var(--teal-wash); border:1px solid var(--teal-border); border-radius:6px; padding:8px 10px;">
+                      <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--teal); margin-bottom:4px;">Anthropic · Annual</div>
+                      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink-secondary);">$100/mo <span style="font-size:11px; color:var(--ink-light);">($1,200/yr)</span></div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══════ RISKS ═══════ -->
+    <div class="section" id="risks">
+      <div class="section-header">
+        <h2>Risks &amp; Why Now</h2>
+        <p>What could go wrong, and why the timing is right anyway.</p>
+      </div>
+
+      <div class="risk-grid">
+        <div class="risk-card">
+          <h4>Scope Discipline</h4>
+          <p>Summer work must stay focused on infrastructure and pilot ingestion. Downstream capabilities remain later-phase work.</p>
+        </div>
+        <div class="risk-card">
+          <h4>Change Management</h4>
+          <p>Curriculum leaders will need to adopt the new procedure. This is a people problem as much as a technology problem.</p>
+        </div>
+        <div class="risk-card">
+          <h4>Content Sensitivity</h4>
+          <p>Some public Stage 1 content may become politically sensitive. The review gate for public publication should be defined early.</p>
+        </div>
+        <div class="risk-card">
+          <h4>Platform Dependence</h4>
+          <p>The system should remain durable even if specific AI tools change over time. The durable asset is the architecture, not any single platform.</p>
+        </div>
+      </div>
+
+      <div class="pull-quote">
+        The July 1, 2026 Connecticut requirement is the forcing function, but not the true reason to do this work. FPS needs centralized curriculum storage, documented update procedures, and a more durable curriculum context system regardless. The deadline simply makes the timing defensible.
+        <cite>Why Now</cite>
+      </div>
+    </div>
+
+    <!-- ═══════ NEXT STEPS ═══════ -->
+    <div class="section" id="next">
+      <div class="section-header">
+        <h2>Next Steps &amp; Open Decisions</h2>
+        <p>Immediate actions to move from proposal to project, plus the decisions we should shape together.</p>
+      </div>
+
+      <div class="card">
+        <h3>Immediate Next Steps</h3>
+        <div class="next-step">
+          <div class="step-num">1</div>
+          <div><strong>Review and feedback</strong><span>Director of Curriculum reviews this proposal and provides direction.</span></div>
+        </div>
+        <div class="next-step">
+          <div class="step-num">2</div>
+          <div><strong>Budget confirmation</strong><span>Confirm stipend budget and initial tool/infrastructure decisions.</span></div>
+        </div>
+        <div class="next-step">
+          <div class="step-num">3</div>
+          <div><strong>Kickoff meeting</strong><span>Finalize Phase 1 scope, pilot target, and timeline.</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:8px;">
+        <h3>Design Decisions for Co-Creation</h3>
+        <p>The proposal establishes direction and architecture, but these implementation decisions should be shaped together. This list shows that the proposal is thoughtfully designed but not prematurely over-decided.</p>
+      </div>
+
+      <div class="decision-list">
+        <div class="decision-item"><strong>How rigid should the folder structure be?</strong> What must be standardized, and where should departments or levels have flexibility?</div>
+        <div class="decision-item"><strong>One common template or multiple versions?</strong> Is one curriculum-context.md template sufficient, or are elementary and secondary variations needed?</div>
+        <div class="decision-item"><strong>How should elementary vs. secondary be organized?</strong> Elementary by grade level? Content area? Secondary by course?</div>
+        <div class="decision-item"><strong>To what extent should source documents be converted to markdown?</strong> All major artifacts, or core synthesized files only?</div>
+        <div class="decision-item"><strong>What should first AI context bundles include?</strong> How lightweight or comprehensive? Which district frameworks?</div>
+        <div class="decision-item"><strong>What review and approval cadence?</strong> Rolling basis or scheduled batches?</div>
+        <div class="decision-item"><strong>Balance between automation and human review?</strong> Which steps automated first? What always requires direct human approval?</div>
+        <div class="decision-item"><strong>How should teachers access the system in Phase 1?</strong> Google Drive + Gemini + NotebookLM sufficient, or additional supports needed?</div>
+        <div class="decision-item"><strong>Public publishing workflow details?</strong> Which fields in every public map? How often refreshed?</div>
+        <div class="decision-item"><strong>What level of versioning and archive detail?</strong> Simple archiving sufficient, or a more formal revision log?</div>
+        <div class="decision-item"><strong>What infrastructure for Phase 1?</strong> Local device, Drive syncing model, AI workflow tools?</div>
+        <div class="decision-item"><strong>What does success look like?</strong> End of summer? End of fall? What must be built, tested, and visible at each milestone?</div>
+      </div>
+
+    </div>
+
+  </div><!-- /content-area -->
+</div><!-- /main -->
+
+</div><!-- /view-full -->
+
+<script>
+// ─── Mode switching (Brief ↔ Full) ───
+function switchMode(mode) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + mode).classList.add('active');
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+});
+
+// Inline "Full Proposal" link within the brief
+document.querySelectorAll('.brief-link').forEach(link => {
+  link.addEventListener('click', () => switchMode(link.dataset.switch));
+});
+
+document.querySelectorAll('.sidebar-nav button.nav-link').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.section;
+    document.querySelectorAll('.sidebar-nav button.nav-link').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(target).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+document.querySelectorAll('.detail-toggle').forEach(toggle => {
+  toggle.addEventListener('click', () => {
+    const target = document.getElementById(toggle.dataset.target);
+    const isOpen = toggle.classList.contains('open');
+    toggle.classList.toggle('open');
+    target.classList.toggle('open');
+    toggle.querySelector('.toggle-hint').textContent = isOpen ? 'Expand' : 'Collapse';
+  });
+});
+</script>
+
+</body>
+</html>
